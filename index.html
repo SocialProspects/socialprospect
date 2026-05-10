@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SocialProspect – Najděte klienty, kteří hledají vás</title>
+  <meta name="description" content="AI platforma pro B2B průzkum klientů. Automaticky vyhledá, analyzuje a připraví personalizované oslovení. Ušetřete 60 % času na průzkumu.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Bricolage+Grotesque:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+
+/* ═══════════════════════════════════════
+   RESET & DESIGN TOKENS
+═══════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+:root {
+  /* Paper palette */
+  --paper:   #F5F2EB;
+  --paper2:  #EDE9DF;
+  --paper3:  #E1DDD1;
+  --white:   #FFFFFF;
+  /* Ink */
+  --ink:     #0E0E0E;
+  --ink2:    #1A1A1A;
+  --ink3:    #2C2C2C;
+  --mid:     #6B6B6B;
+  --lite:    #9E9E9E;
+  /* Single accent — tiffany everywhere */
+  --T:       #0ABFBC;
+  --Td:      rgba(10,191,188,0.14);
+  --Tb:      rgba(10,191,188,0.28);
+  --Tg:      rgba(10,191,188,0.18);
+  /* Status */
+  --red:     #C8261A;
+  --green:   #1A6B35;
+  /* Dark section bg */
+  --dark:    #121212;
+  --dark2:   #121212;
+  --darkc:   #1C1C1C;
+  --darkb:   rgba(255,255,255,0.07);
+}
+
+body {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+/* grain */
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: 9999;
+  pointer-events: none; opacity: .022;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px;
+}
+
+/* ═══════════════════════════════════════
+   NAV
+═══════════════════════════════════════ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 400;
+  height: 62px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 5vw;
+  background: rgba(245,242,235,0.90);
+  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--paper3);
+  transition: box-shadow .3s;
+}
+nav.scrolled { box-shadow: 0 2px 20px rgba(0,0,0,0.07); }
+
+.nav-logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+.nav-logo-icon {
+  width: 30px; height: 30px; background: var(--T);
+  border-radius: 7px; display: flex; align-items: center; justify-content: center;
+}
+.nav-logo-name {
+  font-family: 'DM Serif Display', serif;
+  font-size: 17px; color: var(--ink); letter-spacing: -.3px;
+}
+.nav-logo-name span { color: var(--T); }
+
+.nav-links { display: flex; gap: 28px; list-style: none; }
+.nav-links a { font-size: 13px; font-weight: 400; color: var(--mid); text-decoration: none; transition: color .2s; }
+.nav-links a:hover { color: var(--ink); }
+
+.nav-actions { display: flex; align-items: center; gap: 10px; }
+.btn-ghost-sm {
+  font-size: 12px; font-weight: 500; color: var(--mid);
+  padding: 7px 16px; border: 1px solid var(--paper3);
+  border-radius: 6px; text-decoration: none; transition: color .2s, border-color .2s;
+}
+.btn-ghost-sm:hover { color: var(--ink); }
+.btn-T-sm {
+  font-size: 12px; font-weight: 700; color: var(--dark);
+  padding: 7px 18px; background: var(--T);
+  border-radius: 6px; text-decoration: none;
+  box-shadow: 0 3px 12px rgba(10,191,188,0.35);
+  transition: opacity .2s, transform .15s;
+}
+.btn-T-sm:hover { opacity: .88; transform: translateY(-1px); }
+
+.nav-burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; border: none; background: none; }
+.nav-burger span { display: block; width: 22px; height: 2px; background: var(--ink); border-radius: 2px; transition: .3s; }
+
+/* ═══════════════════════════════════════
+   SHARED BUTTONS
+═══════════════════════════════════════ */
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--T); color: var(--dark);
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 14px; font-weight: 700;
+  padding: 13px 28px; border-radius: 8px;
+  text-decoration: none; border: none; cursor: pointer;
+  box-shadow: 0 4px 20px rgba(10,191,188,0.38);
+  transition: opacity .2s, transform .2s, box-shadow .2s;
+}
+.btn-primary:hover { opacity: .88; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(10,191,188,0.5); }
+.btn-primary:active { transform: translateY(0); }
+
+.btn-outline {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--mid); font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 14px; font-weight: 400;
+  padding: 13px 24px; border-radius: 8px;
+  text-decoration: none; border: 1.5px solid var(--paper3);
+  transition: color .2s, border-color .2s, transform .2s;
+}
+.btn-outline:hover { color: var(--ink); border-color: var(--T); transform: translateY(-2px); }
+
+/* ═══════════════════════════════════════
+   REVEAL
+═══════════════════════════════════════ */
+.reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s ease; }
+.reveal.visible { opacity: 1; transform: none; }
+.rd1 { transition-delay: .1s; }
+.rd2 { transition-delay: .2s; }
+.rd3 { transition-delay: .3s; }
+
+/* ═══════════════════════════════════════
+   SECTION HELPERS
+═══════════════════════════════════════ */
+.eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: .15em;
+  text-transform: uppercase; margin-bottom: 14px;
+  color: var(--T);
+}
+.eyebrow.red { color: var(--red); }
+.eyebrow.muted { color: rgba(255,255,255,0.55); }
+
+.s-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(28px, 4vw, 52px);
+  line-height: 1.07; letter-spacing: -1px;
+  color: var(--ink); margin-bottom: 16px;
+}
+.s-title em  { font-style: italic; color: var(--T); }
+.s-title .re { font-style: italic; color: var(--red); }
+.s-title.light { color: white; }
+
+.s-sub { font-size: 16px; font-weight: 400; color: #4A4A4A; line-height: 1.8; }
+.s-sub.light { color: rgba(255,255,255,0.65); }
+
+/* ═══════════════════════════════════════
+   HERO
+═══════════════════════════════════════ */
+#hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: 118px 5vw 80px;
+  background: var(--paper);
+  position: relative; overflow: hidden;
+}
+/* dot grid */
+#hero::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle, rgba(0,0,0,0.09) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 20%, black 30%, transparent 85%);
+}
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--Td); border: 1px solid var(--Tb);
+  border-radius: 999px; padding: 5px 16px 5px 10px;
+  font-size: 11px; font-weight: 600; color: var(--T);
+  letter-spacing: .08em; text-transform: uppercase;
+  margin-bottom: 30px; position: relative; z-index: 1;
+  animation: fadeUp .6s ease both;
+}
+.badge-pulse {
+  width: 7px; height: 7px; background: var(--T);
+  border-radius: 50%; box-shadow: 0 0 8px var(--T);
+  animation: blink 2.2s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.3;transform:scale(1.8)} }
+
+.hero-h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(40px, 6.2vw, 80px);
+  font-weight: 400; line-height: 1.04; letter-spacing: -2.5px;
+  color: var(--ink); max-width: 860px;
+  position: relative; z-index: 1;
+  animation: fadeUp .6s .08s ease both;
+}
+.hero-h1 em { font-style: italic; color: var(--T); }
+.hero-h1 .strike {
+  position: relative; color: var(--lite);
+}
+.hero-h1 .strike::after {
+  content: ''; position: absolute; left: 0; top: 52%;
+  width: 100%; height: 3px;
+  background: var(--red); transform: translateY(-50%) rotate(-1.5deg);
+  border-radius: 2px;
+}
+
+.hero-sub {
+  font-size: 17px; font-weight: 300; color: #4A4A4A; line-height: 1.8;
+  max-width: 480px; margin: 22px auto 42px;
+  position: relative; z-index: 1;
+  animation: fadeUp .6s .16s ease both;
+}
+.hero-sub b { color: var(--ink); font-weight: 600; }
+
+.hero-ctas {
+  display: flex; align-items: center; gap: 14px;
+  justify-content: center; flex-wrap: wrap;
+  position: relative; z-index: 1;
+  animation: fadeUp .6s .24s ease both;
+  margin-bottom: 60px;
+}
+
+/* ─── HERO CARDS (replaces dark mockup) ─── */
+.hero-cards {
+  position: relative; width: 100%; max-width: 880px; z-index: 1;
+  animation: fadeUp .7s .3s ease both;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+}
+
+/* glow behind cards */
+.hero-cards::before {
+  content: ''; position: absolute;
+  top: -60px; left: 50%; transform: translateX(-50%);
+  width: 600px; height: 300px;
+  background: radial-gradient(ellipse, var(--Tg) 0%, transparent 65%);
+  pointer-events: none; z-index: 0;
+}
+
+.hcard {
+  position: relative; z-index: 1;
+  background: var(--white);
+  border: 1px solid var(--paper2);
+  border-radius: 16px; padding: 20px 22px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.06), 0 1px 4px rgba(0,0,0,0.04);
+  text-align: left;
+  transition: transform .3s, box-shadow .3s;
+}
+.hcard:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.09); }
+
+.hcard-label {
+  font-size: 9px; font-weight: 700; letter-spacing: .13em;
+  text-transform: uppercase; color: #6B6B6B;
+  display: flex; align-items: center; gap: 6px; margin-bottom: 14px;
+}
+.hcard-label::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--T); }
+
+/* Analysis card */
+.hcard-company { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.hcard-logo {
+  width: 38px; height: 38px; border-radius: 9px;
+  background: linear-gradient(135deg, var(--T), #0A8A88);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: white; flex-shrink: 0;
+}
+.hcard-cname { font-size: 13px; font-weight: 700; color: var(--ink); }
+.hcard-crole { font-size: 11px; color: var(--mid); margin-top: 1px; }
+
+.hcard-swot { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 12px; }
+.swot-c { font-size: 10px; padding: 5px 7px; border-radius: 6px; line-height: 1.45; }
+.swot-c strong { display: block; font-size: 8.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 1px; }
+.sw-s { background: #F0FBF4; color: #1A5C35; }
+.sw-w { background: #FEF3F2; color: #892017; }
+.sw-o { background: #F0FDFC; color: #0A5C5A; }
+.sw-t { background: #FFFBF0; color: #7A5A10; }
+
+.hcard-score-row { display: flex; align-items: center; gap: 8px; }
+.hcard-score-label { font-size: 11px; font-weight: 500; color: var(--mid); white-space: nowrap; }
+.hcard-score-track { flex: 1; height: 5px; background: var(--paper2); border-radius: 999px; overflow: hidden; }
+.hcard-score-fill { height: 100%; border-radius: 999px; background: var(--T); animation: fillBar 1.5s 1s ease both; }
+@keyframes fillBar { from{width:0} }
+.hcard-score-pct { font-size: 12px; font-weight: 700; color: var(--T); }
+
+/* AI Message card */
+.hcard.dark {
+  background: var(--dark);
+  border-color: rgba(255,255,255,0.07);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.18);
+}
+.hcard.dark .hcard-label { color: rgba(255,255,255,0.55); }
+.msg-from { font-size: 9px; font-weight: 700; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 8px; }
+.msg-bubble {
+  background: #1A1A1A; border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 10px; padding: 12px 14px;
+  font-size: 13px; font-weight: 300; color: rgba(255,255,255,0.75); line-height: 1.7;
+  margin-bottom: 12px;
+}
+.msg-bubble b { color: white; font-weight: 600; }
+.msg-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+.msg-tag {
+  font-size: 10px; font-weight: 600; padding: 3px 9px;
+  border-radius: 4px; background: var(--Td); color: var(--T);
+  border: 1px solid var(--Tb);
+}
+.msg-success {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 600; color: #4ade80; margin-top: 12px;
+}
+
+/* hero stats */
+.hero-stats {
+  display: flex; justify-content: center; flex-wrap: wrap;
+  margin-top: 48px; position: relative; z-index: 1;
+  animation: fadeUp .7s .44s ease both;
+}
+.hstat { text-align: center; padding: 0 40px; border-right: 1px solid var(--paper3); }
+.hstat:last-child { border-right: none; }
+.hstat-n { font-family: 'DM Serif Display', serif; font-size: 36px; color: var(--ink); line-height: 1; letter-spacing: -1px; }
+.hstat-n .c { color: var(--T); font-style: italic; }
+.hstat-l { font-size: 11px; color: #4A4A4A; margin-top: 6px; }
+
+/* works strip */
+.works-strip {
+  border-top: 1px solid var(--paper3); margin-top: 48px; padding-top: 24px;
+  text-align: center; width: 100%; max-width: 900px;
+  position: relative; z-index: 1;
+  animation: fadeUp .7s .5s ease both;
+}
+.works-lbl { font-size: 10px; font-weight: 500; color: #5A5A5A; text-transform: uppercase; letter-spacing: .18em; margin-bottom: 14px; }
+.works-logos { display: flex; align-items: center; justify-content: center; gap: 30px; flex-wrap: wrap; }
+.works-logo { font-size: 12px; font-weight: 600; color: #8A8A8A; opacity: 1; letter-spacing: .02em; cursor: default; transition: color .2s; }
+.works-logo:hover { color: var(--ink3); }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:none} }
+
+/* ═══════════════════════════════════════
+   FOUNDER  (dark)
+═══════════════════════════════════════ */
+#founder {
+  background: var(--dark);
+  padding: 80px 5vw;
+  color: white;
+}
+.founder-inner {
+  max-width: 960px; margin: 0 auto;
+  display: grid; grid-template-columns: 180px 1fr; gap: 64px; align-items: start;
+}
+.portrait-card {
+  width: 160px;
+  background: #1A1A1A;
+  border: 1px solid rgba(255,255,255,0.11);
+  border-radius: 16px; padding: 24px 16px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  position: relative;
+}
+.portrait-initials {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: var(--T);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Serif Display', serif; font-size: 22px; color: white;
+}
+.portrait-pname { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.7); }
+.portrait-prole { font-size: 10px; color: rgba(255,255,255,0.55); text-align: center; line-height: 1.5; }
+.portrait-badge {
+  position: absolute; bottom: -10px; right: -14px;
+  background: var(--T); color: var(--dark);
+  font-size: 10px; font-weight: 700; letter-spacing: .04em;
+  padding: 4px 12px; border-radius: 999px; white-space: nowrap;
+}
+
+.founder-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; color: rgba(255,255,255,0.55); margin-bottom: 20px; }
+.founder-quote {
+  font-family: 'DM Serif Display', serif; font-style: italic;
+  font-size: clamp(18px, 2.3vw, 25px); line-height: 1.48;
+  color: white; margin-bottom: 24px; letter-spacing: -.3px;
+  border-left: 2px solid var(--T); padding-left: 20px;
+}
+.founder-letter { font-size: 15px; font-weight: 300; color: rgba(255,255,255,0.75); line-height: 1.85; max-width: 580px; }
+.founder-letter p + p { margin-top: 16px; }
+.founder-letter strong { color: rgba(255,255,255,0.9); font-weight: 500; }
+.founder-sig { margin-top: 28px; display: flex; align-items: center; gap: 12px; }
+.founder-sig-line { flex: 1; height: 1px; background: rgba(255,255,255,0.08); }
+.founder-sig-name { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.6); }
+
+/* ═══════════════════════════════════════
+   PROBLEM  (paper)
+═══════════════════════════════════════ */
+#problem { padding: 80px 5vw; }
+.problem-inner { max-width: 1080px; margin: 0 auto; }
+.problem-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 2px; background: var(--paper3);
+  border-radius: 16px; overflow: hidden; margin-top: 44px;
+}
+.prob-cell { background: var(--paper); padding: 32px 26px; }
+.prob-num { font-family: 'DM Serif Display', serif; font-style: italic; font-size: 48px; color: var(--paper2); line-height: 1; margin-bottom: 14px; }
+.prob-title { font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+.prob-desc { font-size: 13px; font-weight: 400; color: #4A4A4A; line-height: 1.75; }
+.prob-stat {
+  display: inline-block; margin-top: 14px;
+  font-size: 11px; font-weight: 700; color: var(--red);
+  background: rgba(200,38,26,0.07); border: 1px solid rgba(200,38,26,0.15);
+  padding: 3px 10px; border-radius: 999px;
+}
+
+/* ═══════════════════════════════════════
+   HOW IT WORKS — REDESIGNED  (dark)
+═══════════════════════════════════════ */
+#how { background: var(--dark2); padding: 90px 5vw; }
+.how-inner { max-width: 1100px; margin: 0 auto; }
+.how-head { text-align: center; margin-bottom: 64px; }
+
+/* Big numbered step cards — visual, editorial */
+.steps-visual {
+  display: flex; flex-direction: column; gap: 2px;
+  border-radius: 18px; overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.step-row {
+  display: grid; grid-template-columns: 80px 1fr auto;
+  align-items: stretch;
+  background: #181818;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  transition: background .3s;
+  cursor: default;
+}
+.step-row:last-child { border-bottom: none; }
+.step-row:hover { background: #232323; }
+
+.step-num-col {
+  display: flex; align-items: center; justify-content: center;
+  padding: 32px 0;
+  border-right: 1px solid rgba(255,255,255,0.05);
+}
+.step-big-n {
+  font-family: 'DM Serif Display', serif; font-style: italic;
+  font-size: 42px; color: var(--T); line-height: 1;
+  opacity: .7;
+}
+
+.step-body { padding: 32px 36px; }
+.step-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.step-icon {
+  width: 36px; height: 36px; border-radius: 9px;
+  background: var(--Td); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.step-title { font-size: 18px; font-weight: 700; color: white; letter-spacing: -.3px; }
+.step-desc { font-size: 14px; font-weight: 300; color: rgba(255,255,255,0.70); line-height: 1.8; max-width: 520px; }
+.step-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 14px; }
+.chip { font-size: 10px; font-weight: 600; padding: 3px 10px; border-radius: 4px; background: var(--Td); color: var(--T); border: 1px solid var(--Tb); }
+
+/* right visual panel */
+.step-visual-col {
+  width: 220px; padding: 20px;
+  border-left: 1px solid rgba(255,255,255,0.05);
+  display: flex; align-items: center; justify-content: center;
+}
+.step-mini { width: 100%; }
+
+/* mini mockups inside each step */
+.mini-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 8px; padding: 10px 12px; }
+.mini-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.mini-row:last-child { margin-bottom: 0; }
+.mini-dot { width: 24px; height: 24px; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; color: white; }
+.mini-line { flex: 1; }
+.mini-name { font-size: 9px; font-weight: 600; color: rgba(255,255,255,0.7); }
+.mini-sub  { font-size: 7.5px; color: rgba(255,255,255,0.3); margin-top: 1px; }
+.mini-badge { font-size: 7px; font-weight: 700; padding: 2px 5px; border-radius: 3px; flex-shrink: 0; }
+.mb-g { background: rgba(10,191,188,0.12); color: var(--T); }
+.mb-r { background: rgba(200,38,26,0.12); color: #F87171; }
+
+.mini-swot { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-top: 6px; }
+.mini-swot-c { font-size: 7.5px; padding: 4px 6px; border-radius: 5px; line-height: 1.4; }
+.mini-swot-c b { display: block; font-size: 7px; font-weight: 700; }
+.ms-s{background:rgba(22,163,74,0.08);color:#86EFAC;}
+.ms-w{background:rgba(239,68,68,0.07);color:#FCA5A5;}
+.ms-o{background:rgba(10,191,188,0.08);color:var(--T);}
+.ms-t{background:rgba(234,179,8,0.07);color:#FDE68A;}
+
+.mini-score { margin-top: 8px; }
+.mini-score-bar { height: 4px; background: rgba(255,255,255,0.06); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+.mini-score-fill { height: 100%; background: var(--T); border-radius: 999px; }
+.mini-score-label { display: flex; justify-content: space-between; font-size: 7.5px; color: rgba(255,255,255,0.3); }
+.mini-score-pct { color: var(--T); font-weight: 700; }
+
+.mini-msg { background: rgba(10,191,188,0.05); border: 1px solid var(--Tb); border-radius: 8px; padding: 9px 11px; }
+.mini-msg-lbl { font-size: 7.5px; font-weight: 700; color: var(--T); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 5px; }
+.mini-msg-text { font-size: 8px; color: rgba(255,255,255,0.7); line-height: 1.6; }
+.mini-msg-text b { color: white; font-weight: 600; }
+.mini-send {
+  margin-top: 8px; font-size: 8px; font-weight: 700;
+  color: var(--dark); background: var(--T);
+  padding: 4px 10px; border-radius: 4px;
+  display: inline-block;
+}
+
+/* accordion inside step */
+.step-acc { margin-top: 14px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 12px; }
+.acc-trigger {
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer; background: none; border: none; width: 100%; padding: 0; gap: 10px;
+}
+.acc-lbl { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: .1em; transition: color .2s; }
+.acc-arr { width: 18px; height: 18px; border-radius: 4px; background: rgba(255,255,255,0.04); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background .2s, transform .3s; }
+.acc-trigger:hover .acc-lbl { color: var(--T); }
+.acc-trigger[aria-expanded="true"] .acc-arr { background: var(--Td); transform: rotate(180deg); }
+.acc-trigger[aria-expanded="true"] .acc-lbl { color: var(--T); }
+.acc-body { max-height: 0; overflow: hidden; opacity: 0; transition: max-height .35s ease, opacity .3s; }
+.acc-body.open { max-height: 220px; opacity: 1; }
+.acc-items { display: flex; flex-direction: column; gap: 7px; padding-top: 12px; }
+.acc-item { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 300; color: rgba(255,255,255,0.65); line-height: 1.5; }
+.acc-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--T); flex-shrink: 0; opacity: .5; }
+
+/* ═══════════════════════════════════════
+   BEFORE / AFTER  (paper)
+═══════════════════════════════════════ */
+#compare { padding: 80px 5vw; }
+.compare-inner { max-width: 1000px; margin: 0 auto; }
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 44px; }
+.compare-panel { border-radius: 14px; overflow: hidden; }
+.compare-hd {
+  padding: 12px 18px; display: flex; align-items: center; gap: 8px;
+  font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+}
+.compare-hd.bad { background: rgba(200,38,26,0.06); color: var(--red); border: 1px solid rgba(200,38,26,0.12); border-bottom: none; }
+.compare-hd.good { background: var(--Td); color: var(--T); border: 1px solid var(--Tb); border-bottom: none; }
+.compare-bd { background: var(--white); padding: 18px; border-radius: 0 0 14px 14px; }
+.compare-bd.bad { border: 1px solid rgba(200,38,26,0.08); border-top: none; }
+.compare-bd.good { border: 1px solid var(--Tb); border-top: none; }
+.cmp-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--paper); font-size: 13px; line-height: 1.5; }
+.cmp-row:last-child { border-bottom: none; padding-bottom: 0; }
+.cmp-icon { flex-shrink: 0; margin-top: 1px; font-size: 13px; }
+.cmp-row.bad .cmp-text { color: var(--mid); }
+.cmp-row.good .cmp-text { color: var(--ink3); }
+
+/* ═══════════════════════════════════════
+   RESULTS STRIP  (dark)
+═══════════════════════════════════════ */
+#results { background: var(--dark); padding: 64px 5vw; }
+.results-inner { max-width: 1000px; margin: 0 auto; display: flex; align-items: stretch; }
+.result-item { flex: 1; text-align: center; padding: 0 40px; }
+.result-item:not(:last-child) { border-right: 1px solid rgba(255,255,255,0.07); }
+.result-n { font-family: 'DM Serif Display', serif; font-style: italic; font-size: 52px; color: white; letter-spacing: -2px; line-height: 1; }
+.result-n .c { color: var(--T); }
+.result-l { font-size: 13px; font-weight: 300; color: rgba(255,255,255,0.65); margin-top: 10px; line-height: 1.6; }
+
+/* ═══════════════════════════════════════
+   CONTACT / CTA  (paper)
+═══════════════════════════════════════ */
+#contact { padding: 80px 5vw 100px; }
+.contact-inner { max-width: 960px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+.contact-pitch { font-size: 15px; font-weight: 400; color: #4A4A4A; line-height: 1.85; margin-bottom: 32px; }
+.contact-pitch strong { color: var(--ink); font-weight: 500; }
+.contact-links { display: flex; flex-direction: column; gap: 10px; }
+.contact-link { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--ink3); text-decoration: none; transition: color .2s; }
+.contact-link:hover { color: var(--T); }
+.contact-link-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--paper2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background .2s; }
+.contact-link:hover .contact-link-icon { background: var(--Td); }
+
+.cform { background: var(--white); border: 1px solid var(--paper3); border-radius: 18px; padding: 32px 28px; box-shadow: 0 4px 32px rgba(0,0,0,0.05); }
+.cform-title { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 24px; }
+.fg { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.frow2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+label { font-size: 10px; font-weight: 700; color: #6B6B6B; letter-spacing: .06em; text-transform: uppercase; }
+input, textarea {
+  background: var(--paper); border: 1.5px solid var(--paper3);
+  border-radius: 8px; padding: 11px 14px;
+  font-size: 13px; font-weight: 300; color: var(--ink);
+  font-family: 'Bricolage Grotesque', sans-serif;
+  outline: none; width: 100%;
+  transition: border-color .2s, background .2s;
+}
+input::placeholder, textarea::placeholder { color: var(--lite); }
+input:focus, textarea:focus { border-color: var(--T); background: var(--white); }
+textarea { resize: vertical; min-height: 90px; }
+.fbtn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; background: var(--T); color: var(--dark);
+  font-size: 14px; font-weight: 700; padding: 14px;
+  border-radius: 8px; border: none; cursor: pointer;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  box-shadow: 0 4px 18px rgba(10,191,188,0.35);
+  transition: opacity .2s, transform .15s;
+  margin-top: 4px;
+}
+.fbtn:hover { opacity: .88; transform: translateY(-1px); }
+.fbtn:active { transform: translateY(0); }
+.form-note { font-size: 11px; color: #6B6B6B; text-align: center; margin-top: 12px; line-height: 1.6; }
+.contact-alt { margin-top: 18px; font-size: 13px; font-weight: 300; color: var(--mid); text-align: center; }
+.contact-alt a { color: var(--T); text-decoration: none; }
+.contact-alt a:hover { text-decoration: underline; }
+
+/* ═══════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════ */
+footer {
+  background: var(--dark); border-top: 1px solid rgba(255,255,255,0.05);
+  padding: 22px 5vw;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.footer-logo-name { font-family: 'DM Serif Display', serif; font-size: 15px; color: white; text-decoration: none; }
+.footer-logo-name span { color: var(--T); }
+footer p { font-size: 11px; color: rgba(255,255,255,0.25); }
+footer a.femail { color: rgba(255,255,255,0.55); text-decoration: none; font-size: 11px; transition: color .2s; }
+footer a.femail:hover { color: rgba(255,255,255,0.65); }
+
+/* ═══════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════ */
+@media (max-width: 900px) {
+  .nav-links, .nav-actions { display: none; }
+  .nav-burger { display: flex; }
+  .hero-cards { grid-template-columns: 1fr; }
+  .founder-inner { grid-template-columns: 1fr; gap: 36px; }
+  .steps-visual .step-row { grid-template-columns: 60px 1fr; }
+  .step-visual-col { display: none; }
+  .problem-grid { grid-template-columns: 1fr; }
+  .compare-grid { grid-template-columns: 1fr; }
+  .results-inner { flex-direction: column; gap: 28px; }
+  .result-item:not(:last-child) { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.07); padding-bottom: 28px; }
+  .contact-inner { grid-template-columns: 1fr; gap: 48px; }
+  .hstat { padding: 0 20px; }
+}
+@media (max-width: 560px) {
+  .hero-h1 { letter-spacing: -1.5px; }
+  .hero-ctas { flex-direction: column; width: 100%; }
+  .btn-primary, .btn-outline { width: 100%; justify-content: center; }
+  .hero-stats { flex-direction: column; gap: 24px; align-items: center; }
+  .hstat { border-right: none; padding: 0; }
+  .frow2 { grid-template-columns: 1fr; }
+  .works-logos { gap: 16px; }
+}
+
+  </style>
+</head>
+<body>
+
+<!-- ═══════ NAV ═══════ -->
+<nav id="nav">
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon">
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+        <circle cx="7.5" cy="7.5" r="2" fill="white"/>
+        <ellipse cx="7.5" cy="2.6" rx="1.2" ry="2" fill="white" opacity=".9"/>
+        <ellipse cx="7.5" cy="2.6" rx="1.2" ry="2" fill="white" opacity=".9" transform="rotate(60 7.5 7.5)"/>
+        <ellipse cx="7.5" cy="2.6" rx="1.2" ry="2" fill="white" opacity=".9" transform="rotate(120 7.5 7.5)"/>
+        <ellipse cx="7.5" cy="2.6" rx="1.2" ry="2" fill="white" opacity=".5" transform="rotate(180 7.5 7.5)"/>
+        <ellipse cx="7.5" cy="2.6" rx="1.2" ry="2" fill="white" opacity=".5" transform="rotate(240 7.5 7.5)"/>
+        <ellipse cx="7.5" cy="2.6" rx="1.2" ry="2" fill="white" opacity=".5" transform="rotate(300 7.5 7.5)"/>
+      </svg>
+    </div>
+    <span class="nav-logo-name">Social<span>Prospect</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#problem">Problém</a></li>
+    <li><a href="#how">Jak to funguje</a></li>
+    <li><a href="#founder">O mně</a></li>
+    <li><a href="#contact">Kontakt</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="mailto:info@socialprospect.org" class="btn-ghost-sm">Přihlásit se</a>
+    <a href="#contact" class="btn-T-sm">Získat přístup</a>
+  </div>
+  <button class="nav-burger" onclick="toggleMenu(this)" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ═══════ HERO ═══════ -->
+<section id="hero">
+  <div class="hero-badge">
+    <span class="badge-pulse"></span>
+    Nový nástroj pro B2B prodej v ČR
+  </div>
+
+  <h1 class="hero-h1">
+    Přestaňte klienty <span class="strike">hledat.</span><br>
+    Začněte si je <em>vybírat.</em>
+  </h1>
+
+  <p class="hero-sub">
+    SocialProspect za vás automaticky vyhledá a analyzuje potenciální klienty —
+    a doručí vám <b>přesně ty správné kontakty</b> s kompletní SWOT analýzou
+    a personalizovaným oslovením.
+  </p>
+
+  <div class="hero-ctas">
+    <a href="#contact" class="btn-primary">
+      Chci vidět ukázku
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M7.5 3l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <a href="#how" class="btn-outline">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 5l3 2-3 2V5z" fill="currentColor"/></svg>
+      Jak to funguje
+    </a>
+  </div>
+
+  <!-- HERO CARDS — analýza klienta + AI oslovení -->
+  <div class="hero-cards">
+
+    <!-- Card 1: Analýza klienta -->
+    <div class="hcard">
+      <div class="hcard-label">Analýza klienta · za 3 minuty</div>
+      <div class="hcard-company">
+        <div class="hcard-logo">TV</div>
+        <div>
+          <div class="hcard-cname">DataFlow s.r.o.</div>
+          <div class="hcard-crole">CMO: Petra Horáková · B2B SaaS · Praha</div>
+        </div>
+      </div>
+      <div class="hcard-swot">
+        <div class="swot-c sw-s"><strong>Silná stránka</strong>Silná digitální přítomnost, roste 40 % ročně</div>
+        <div class="swot-c sw-w"><strong>Slabá stránka</strong>Chybí strukturovaný outbound proces</div>
+        <div class="swot-c sw-o"><strong>Příležitost</strong>Expanze do německého trhu v Q3</div>
+        <div class="swot-c sw-t"><strong>Hrozba</strong>3 přímí konkurenti s aktivní nabídkou</div>
+      </div>
+      <div class="hcard-score-row">
+        <span class="hcard-score-label">Shoda s vaší nabídkou</span>
+        <div class="hcard-score-track"><div class="hcard-score-fill" style="width:94%"></div></div>
+        <span class="hcard-score-pct">94 %</span>
+      </div>
+    </div>
+
+    <!-- Card 2: AI oslovení (dark) -->
+    <div class="hcard dark">
+      <div class="hcard-label">AI oslovení · vygenerováno na míru</div>
+      <div class="msg-from">✉ Připraveno k odeslání · LinkedIn DM</div>
+      <div class="msg-bubble">
+        Dobrý den <b>Petro</b>, viděl jsem, že DataFlow plánuje expanzi do Německa — pokud hledáte způsob, jak škálovat akvizici bez nárůstu týmu, mám pro vás konkrétní ukázku. Trvá to 15 minut.
+      </div>
+      <div class="msg-tags">
+        <span class="msg-tag">Personalizováno ze SWOT</span>
+        <span class="msg-tag">LinkedIn DM</span>
+        <span class="msg-tag">E-mail</span>
+      </div>
+      <div class="msg-success">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5.5" fill="#16A34A" opacity=".2"/><path d="M3 6l2 2 4-4" stroke="#4ade80" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Analýza + oslovení hotovo za 4 min
+      </div>
+    </div>
+
+  </div>
+
+  <!-- STATS -->
+  <div class="hero-stats">
+    <div class="hstat">
+      <div class="hstat-n">3<span class="c">×</span></div>
+      <div class="hstat-l">relevantnějších leadů</div>
+    </div>
+    <div class="hstat">
+      <div class="hstat-n"><span class="c">60</span>&thinsp;%</div>
+      <div class="hstat-l">méně času na průzkum</div>
+    </div>
+    <div class="hstat">
+      <div class="hstat-n">&lt;<span class="c">5</span>&thinsp;min</div>
+      <div class="hstat-l">kompletní analýza klienta</div>
+    </div>
+  </div>
+
+  <!-- WORKS WITH -->
+  <div class="works-strip">
+    <div class="works-lbl">Funguje s vašimi nástroji</div>
+    <div class="works-logos">
+      <span class="works-logo">LinkedIn</span>
+      <span class="works-logo">HubSpot</span>
+      <span class="works-logo">Pipedrive</span>
+      <span class="works-logo">Salesforce</span>
+      <span class="works-logo">Notion</span>
+      <span class="works-logo">Slack</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ FOUNDER ═══════ -->
+<section id="founder">
+  <div class="founder-inner reveal">
+    <div style="position:relative;">
+      <div class="portrait-card">
+        <div class="portrait-initials">DM</div>
+        <div class="portrait-pname">Daniel</div>
+        <div class="portrait-prole">Zakladatel<br>SocialProspect</div>
+      </div>
+      <div class="portrait-badge">Marketing → SaaS ✳</div>
+    </div>
+    <div>
+      <div class="founder-eyebrow">Slovo zakladatele</div>
+      <blockquote class="founder-quote">
+        "Roky jsem pracoval v marketingu a sledoval, jak obchodní týmy tráví hodiny hledáním kontaktů, které nakonec nikam nevedou. Řekl jsem si — to musí jít lépe."
+      </blockquote>
+      <div class="founder-letter">
+        <p>
+          Jmenuji se Daniel. Pracoval jsem v marketingu — od výkonnostních kampaní přes B2B strategie až po řízení obchodních procesů. A v každé firmě jsem viděl ten samý vzorec: <strong>obchodníci tráví obrovské množství času průzkumem</strong>, místo aby prodávali.
+        </p>
+        <p>
+          Zkoušeli jsme databáze, LinkedIn Sales Navigator, externí agentury. Nic nefungovalo spolehlivě. Leady byly buď příliš obecné, nebo stály příliš mnoho času na přípravu. Personalizace prakticky neexistovala.
+        </p>
+        <p>
+          SocialProspect jsem postavil proto, aby <strong>celý ten proces proběhl automaticky</strong> — vyhledání, SWOT analýza, personalizované oslovení. Vy se soustředíte na vztahy a uzavírání. AI udělá zbytek.
+        </p>
+      </div>
+      <div class="founder-sig">
+        <div class="founder-sig-name">Daniel</div>
+        <div class="founder-sig-line"></div>
+        <a href="mailto:info@socialprospect.org" style="font-size:12px;color:rgba(255,255,255,0.55);text-decoration:none;">info@socialprospect.org</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ PROBLEM ═══════ -->
+<section id="problem">
+  <div class="problem-inner">
+    <div class="reveal">
+      <div class="eyebrow red">Poznáte to?</div>
+      <h2 class="s-title">Váš tým tráví hodiny průzkumem,<br>který <span class="re">nikam nevede.</span></h2>
+      <p class="s-sub" style="max-width:560px;">Manuální hledání klientů je zdlouhavé, nepřesné a drahé. Obchodníci ztrácejí čas na lidech, kteří nejsou vaše cílovka.</p>
+    </div>
+    <div class="problem-grid reveal rd1">
+      <div class="prob-cell">
+        <div class="prob-num">01</div>
+        <div class="prob-title">Ztracený čas</div>
+        <div class="prob-desc">Průměrný obchodník stráví 40 % pracovní doby hledáním kontaktů místo uzavíráním obchodů.</div>
+        <span class="prob-stat">až 16 h/týden zbytečně</span>
+      </div>
+      <div class="prob-cell">
+        <div class="prob-num">02</div>
+        <div class="prob-title">Irelevantní leady</div>
+        <div class="prob-desc">Bez hlubší analýzy oslovujete firmy, pro které vaše řešení vůbec nedává smysl. Nízká konverze, vysoká frustrace.</div>
+        <span class="prob-stat">80 % leadů není fit</span>
+      </div>
+      <div class="prob-cell">
+        <div class="prob-num">03</div>
+        <div class="prob-title">Generické oslovení</div>
+        <div class="prob-desc">Kopírovaný template, který dostali i konkurenti. Nikdo neodpoví, protože se necítí osloven osobně.</div>
+        <span class="prob-stat">avg. reply rate &lt; 4 %</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ HOW IT WORKS — REDESIGNED ═══════ -->
+<section id="how">
+  <div class="how-inner">
+    <div class="how-head reveal">
+      <div class="eyebrow" style="color:var(--T);">Jak to funguje</div>
+      <h2 class="s-title light">Tři kroky ke <em>správným</em> klientům</h2>
+      <p class="s-sub light" style="max-width:480px;margin:0 auto;">Žádná manuální práce. Žádné ztracené hodiny. Jen výsledky podložené daty.</p>
+    </div>
+
+    <div class="steps-visual reveal rd1">
+
+      <!-- STEP 01 -->
+      <div class="step-row">
+        <div class="step-num-col"><div class="step-big-n">01</div></div>
+        <div class="step-body">
+          <div class="step-header">
+            <div class="step-icon">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <circle cx="8" cy="8" r="5" stroke="#0ABFBC" stroke-width="1.5"/>
+                <path d="M12 12l3.5 3.5" stroke="#0ABFBC" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="step-title">Hluboké vyhledávání</div>
+          </div>
+          <p class="step-desc">Platforma provede hloubkový průzkum napříč webem, sociálními sítěmi i veřejnými zdroji — a identifikuje firmy, které přesně odpovídají vašemu ideálnímu zákaznickému profilu. Žádné povrchní hledání, žádné náhodné výsledky. Jen relevantní data.</p>
+          <div class="step-chips">
+            <span class="chip">Web & sociální sítě</span><span class="chip">Veřejné zdroje</span><span class="chip">Hloubkový průzkum</span><span class="chip">ICP filtrování</span>
+          </div>
+          <div class="step-acc">
+            <button class="acc-trigger" aria-expanded="false" onclick="toggleAcc(this)">
+              <span class="acc-lbl">Zobrazit detail</span>
+              <span class="acc-arr"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 3.5l3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+            <div class="acc-body">
+              <div class="acc-items">
+                <div class="acc-item"><span class="acc-dot"></span>Hloubkový průzkum webu, LinkedIn, Facebooku a dalších zdrojů</div>
+                <div class="acc-item"><span class="acc-dot"></span>Analýza veřejných dat, zpráv a digitální přítomnosti firmy</div>
+                <div class="acc-item"><span class="acc-dot"></span>Filtrování dle oboru, velikosti firmy, role a ICP</div>
+                <div class="acc-item"><span class="acc-dot"></span>Automatická deduplikace, validace a export do CRM</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="step-visual-col">
+          <div class="step-mini">
+            <div class="mini-card">
+              <div class="mini-row">
+                <div class="mini-dot" style="background:linear-gradient(135deg,var(--T),#0A8A88);">TV</div>
+                <div class="mini-line"><div class="mini-name">DataFlow s.r.o.</div><div class="mini-sub">B2B SaaS · Praha · CMO</div></div>
+                <span class="mini-badge mb-g">Fit ✓</span>
+              </div>
+              <div class="mini-row">
+                <div class="mini-dot" style="background:#334;color:#888;">MK</div>
+                <div class="mini-line"><div class="mini-name">Martin Kříž</div><div class="mini-sub">B2C · irelevantní</div></div>
+                <span class="mini-badge mb-r">Skip</span>
+              </div>
+              <div class="mini-row">
+                <div class="mini-dot" style="background:linear-gradient(135deg,var(--T),#0A8A88);">LP</div>
+                <div class="mini-line"><div class="mini-name">Lucie Procházková</div><div class="mini-sub">SaaS · Brno · CEO</div></div>
+                <span class="mini-badge mb-g">Fit ✓</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 02 -->
+      <div class="step-row">
+        <div class="step-num-col"><div class="step-big-n">02</div></div>
+        <div class="step-body">
+          <div class="step-header">
+            <div class="step-icon">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <rect x="2" y="2" width="6" height="6" rx="1.5" stroke="#0ABFBC" stroke-width="1.4"/>
+                <rect x="10" y="2" width="6" height="6" rx="1.5" stroke="#0ABFBC" stroke-width="1.4" opacity=".4"/>
+                <rect x="2" y="10" width="6" height="6" rx="1.5" stroke="#0ABFBC" stroke-width="1.4" opacity=".4"/>
+                <path d="M10 13h6M13 10v6" stroke="#0ABFBC" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="step-title">Hloubková SWOT analýza + fit skóre</div>
+          </div>
+          <p class="step-desc">Ke každé firmě SocialProspect vygeneruje kompletní SWOT analýzu a skóre shody s vaší nabídkou. Víte přesně, proč a jak oslovit každého klienta — ještě před prvním kontaktem.</p>
+          <div class="step-chips">
+            <span class="chip">SWOT</span><span class="chip">Fit skóre 0–100 %</span><span class="chip">Kontext firmy</span><span class="chip">Do 5 minut</span>
+          </div>
+          <div class="step-acc">
+            <button class="acc-trigger" aria-expanded="false" onclick="toggleAcc(this)">
+              <span class="acc-lbl">Zobrazit detail</span>
+              <span class="acc-arr"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 3.5l3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+            <div class="acc-body">
+              <div class="acc-items">
+                <div class="acc-item"><span class="acc-dot"></span>Silné stránky a příležitosti klienta</div>
+                <div class="acc-item"><span class="acc-dot"></span>Slabiny a rizika vs. váš produkt</div>
+                <div class="acc-item"><span class="acc-dot"></span>Fit skóre 0–100 % dle vašeho ICP</div>
+                <div class="acc-item"><span class="acc-dot"></span>Výsledky do 5 minut automaticky</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="step-visual-col">
+          <div class="step-mini">
+            <div class="mini-card">
+              <div class="mini-swot">
+                <div class="mini-swot-c ms-s"><b>S · Síla</b>Digitální přítomnost</div>
+                <div class="mini-swot-c ms-w"><b>W · Slabina</b>Chybí outbound</div>
+                <div class="mini-swot-c ms-o"><b>O · Příležitost</b>Expanze EU</div>
+                <div class="mini-swot-c ms-t"><b>T · Hrozba</b>3 konkurenti</div>
+              </div>
+              <div class="mini-score">
+                <div class="mini-score-label"><span>Fit skóre</span><span class="mini-score-pct">94 %</span></div>
+                <div class="mini-score-bar"><div class="mini-score-fill" style="width:94%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 03 -->
+      <div class="step-row">
+        <div class="step-num-col"><div class="step-big-n">03</div></div>
+        <div class="step-body">
+          <div class="step-header">
+            <div class="step-icon">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M2 16 L9 2 L16 16" stroke="#0ABFBC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M5 11h8" stroke="#0ABFBC" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="step-title">Personalizované oslovení — připraveno k odeslání</div>
+          </div>
+          <p class="step-desc">Na základě SWOT analýzy platforma napíše personalizovanou zprávu přesně na míru každému klientovi. Vy ji jen schválíte a odešlete — LinkedIn DM nebo e-mail.</p>
+          <div class="step-chips">
+            <span class="chip">AI copywriting</span><span class="chip">LinkedIn DM</span><span class="chip">E-mail</span><span class="chip">Slack</span>
+          </div>
+          <div class="step-acc">
+            <button class="acc-trigger" aria-expanded="false" onclick="toggleAcc(this)">
+              <span class="acc-lbl">Zobrazit detail</span>
+              <span class="acc-arr"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 3.5l3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+            <div class="acc-body">
+              <div class="acc-items">
+                <div class="acc-item"><span class="acc-dot"></span>Zpráva na míru každému příjemci zvlášť</div>
+                <div class="acc-item"><span class="acc-dot"></span>Vychází ze SWOT dat a kontextu firmy</div>
+                <div class="acc-item"><span class="acc-dot"></span>Připravena k odeslání, jen schválíte</div>
+                <div class="acc-item"><span class="acc-dot"></span>LinkedIn DM, e-mail i Slack</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="step-visual-col">
+          <div class="step-mini">
+            <div class="mini-msg">
+              <div class="mini-msg-lbl">✉ AI oslovení</div>
+              <div class="mini-msg-text">Dobrý den <b>Petro</b>, viděl jsem, že DataFlow plánuje expanzi — mám konkrétní ukázku, jak škálovat akvizici...</div>
+              <div class="mini-send">Odeslat →</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /steps-visual -->
+  </div>
+</section>
+
+<!-- ═══════ BEFORE / AFTER ═══════ -->
+<section id="compare">
+  <div class="compare-inner">
+    <div class="reveal">
+      <div class="eyebrow">Srovnání</div>
+      <h2 class="s-title">Jak to vypadá<br><em>s námi a bez nás</em></h2>
+    </div>
+    <div class="compare-grid reveal rd1">
+      <div class="compare-panel">
+        <div class="compare-hd bad">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.2"/><path d="M3.5 3.5l5 5M8.5 3.5l-5 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Bez SocialProspect
+        </div>
+        <div class="compare-bd bad">
+          <div class="cmp-row bad"><span class="cmp-icon" style="color:var(--red)">✗</span><span class="cmp-text">3–4 hodiny denně na LinkedIn a Google hledáte kontakty</span></div>
+          <div class="cmp-row bad"><span class="cmp-icon" style="color:var(--red)">✗</span><span class="cmp-text">80 % nalezených firem nezapadá do vašeho profilu klienta</span></div>
+          <div class="cmp-row bad"><span class="cmp-icon" style="color:var(--red)">✗</span><span class="cmp-text">Kopírujete stejný template oslovení znovu a znovu</span></div>
+          <div class="cmp-row bad"><span class="cmp-icon" style="color:var(--red)">✗</span><span class="cmp-text">Nevíte nic o firmě, než ji oslovíte</span></div>
+          <div class="cmp-row bad"><span class="cmp-icon" style="color:var(--red)">✗</span><span class="cmp-text">Reply rate pod 4 %, velká část e-mailů skončí ve spamu</span></div>
+        </div>
+      </div>
+      <div class="compare-panel">
+        <div class="compare-hd good">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.2"/><path d="M3.5 6l2 2 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Se SocialProspect
+        </div>
+        <div class="compare-bd good">
+          <div class="cmp-row good"><span class="cmp-icon" style="color:var(--T)">✓</span><span class="cmp-text">Analýza firmy hotová za méně než 5 minut automaticky</span></div>
+          <div class="cmp-row good"><span class="cmp-icon" style="color:var(--T)">✓</span><span class="cmp-text">Dostanete pouze firmy s vysokým fit skóre pro váš byznys</span></div>
+          <div class="cmp-row good"><span class="cmp-icon" style="color:var(--T)">✓</span><span class="cmp-text">Personalizované oslovení vygenerované ze SWOT analýzy firmy</span></div>
+          <div class="cmp-row good"><span class="cmp-icon" style="color:var(--T)">✓</span><span class="cmp-text">Víte přesně, co firma potřebuje a jak na to navázat</span></div>
+          <div class="cmp-row good"><span class="cmp-icon" style="color:var(--T)">✓</span><span class="cmp-text">3× vyšší relevance leadů, více prostoru na skutečný prodej</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ RESULTS ═══════ -->
+<section id="results">
+  <div class="results-inner reveal">
+    <div class="result-item">
+      <div class="result-n">3<span class="c">×</span></div>
+      <div class="result-l">více relevantních<br>leadů ze stejné práce</div>
+    </div>
+    <div class="result-item">
+      <div class="result-n"><span class="c">60</span>&thinsp;%</div>
+      <div class="result-l">méně času<br>na průzkum klientů</div>
+    </div>
+    <div class="result-item">
+      <div class="result-n">&lt;<span class="c">5</span>&thinsp;min</div>
+      <div class="result-l">kompletní analýza<br>potenciálního klienta</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ CONTACT ═══════ -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="reveal">
+      <div class="eyebrow">Kontakt</div>
+      <h2 class="s-title">Pojďme si o tom<br><em>promluvit.</em></h2>
+      <p class="contact-pitch">
+        Nebudu vám prodávat software, který jste neviděli.
+        <strong>Napište mi a ukážu vám analýzu přímo na vaší firmě nebo vašich potenciálních klientech</strong> — živě, za 15 minut. Žádný závazek.
+      </p>
+      <div class="contact-links">
+        <a href="mailto:info@socialprospect.org" class="contact-link">
+          <div class="contact-link-icon">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1.5" y="3.5" width="11" height="7" rx="1.2" stroke="#0ABFBC" stroke-width="1.2"/><path d="M1.5 5.5l5.5 3.5 5.5-3.5" stroke="#0ABFBC" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </div>
+          info@socialprospect.org
+        </a>
+
+        <a href="https://linkedin.com/in/" class="contact-link">
+          <div class="contact-link-icon">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1.5" y="1.5" width="11" height="11" rx="2.5" stroke="#0ABFBC" stroke-width="1.2"/><path d="M5 7.5v3M5 4.2v.8M7.8 10.5V8a1.1 1.1 0 0 1 2.2 0v2.5M7.8 7.5v.2" stroke="#0ABFBC" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </div>
+          LinkedIn – Daniel
+        </a>
+      </div>
+    </div>
+
+    <div class="reveal rd2">
+      <div class="cform">
+        <div class="cform-title">Napište mi přímo →</div>
+        <div class="frow2">
+          <div class="fg" style="margin-bottom:0"><label for="fname">Jméno</label><input id="fname" type="text" placeholder="Jan Novák" required></div>
+          <div class="fg" style="margin-bottom:0"><label for="fcompany">Firma</label><input id="fcompany" type="text" placeholder="Vaše firma s.r.o."></div>
+        </div>
+        <div class="fg"><label for="femail">E-mail</label><input id="femail" type="email" placeholder="jan@firma.cz" required></div>
+        <div class="fg"><label for="fmsg">Co vás zajímá?</label><textarea id="fmsg" placeholder="Řekněte mi o svém obchodním týmu nebo co vás trápí. Klidně jen pár slov."></textarea></div>
+        <button class="fbtn" onclick="handleSubmit(event)">
+          Odeslat zprávu
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M7.5 3l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <p class="form-note">Odpovím do 24 hodin. Bez automatických e-mailů — jen já.</p>
+      </div>
+      <p class="contact-alt">Nebo rovnou: <a href="mailto:info@socialprospect.org">info@socialprospect.org</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ FOOTER ═══════ -->
+<footer>
+  <a href="#" class="footer-logo-name">Social<span>Prospect</span></a>
+  <p>© 2026 · Daniel · Praha</p>
+  <a href="mailto:info@socialprospect.org" class="femail">info@socialprospect.org</a>
+</footer>
+
+<script>
+/* Nav shadow on scroll */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 20));
+
+/* Scroll reveal */
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.07 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+/* Mobile menu */
+let open = false;
+const navLinks = document.querySelector('.nav-links');
+const navActs  = document.querySelector('.nav-actions');
+function styleMenu(el, on) {
+  el.style.cssText = on
+    ? 'display:flex;flex-direction:column;position:absolute;top:62px;left:0;right:0;background:rgba(245,242,235,0.97);padding:20px 5vw 26px;gap:16px;border-bottom:1px solid #E1DDD1;z-index:399;backdrop-filter:blur(20px);'
+    : '';
+}
+function toggleMenu(btn) {
+  open = !open;
+  styleMenu(navLinks, open); styleMenu(navActs, open);
+  btn.children[0].style.transform = open ? 'rotate(45deg) translate(5px,5px)' : '';
+  btn.children[1].style.opacity   = open ? '0' : '1';
+  btn.children[2].style.transform = open ? 'rotate(-45deg) translate(5px,-5px)' : '';
+}
+document.querySelectorAll('.nav-links a, .nav-actions a').forEach(a =>
+  a.addEventListener('click', () => {
+    if (!open) return;
+    open = false; styleMenu(navLinks,false); styleMenu(navActs,false);
+    const b = document.querySelector('.nav-burger');
+    b.children[0].style.transform=''; b.children[1].style.opacity='1'; b.children[2].style.transform='';
+  })
+);
+
+/* Accordion */
+function toggleAcc(btn) {
+  const body     = btn.nextElementSibling;
+  const expanded = btn.getAttribute('aria-expanded') === 'true';
+  btn.setAttribute('aria-expanded', !expanded);
+  body.classList.toggle('open', !expanded);
+  btn.querySelector('.acc-lbl').textContent = expanded ? 'Zobrazit detail' : 'Skrýt detail';
+}
+
+/* Form → Formspree
+   SETUP: Replace YOUR_FORM_ID below with your actual Formspree form ID.
+   Get it free at https://formspree.io → New Form → copy the ID from the endpoint URL.
+   Example: if your endpoint is https://formspree.io/f/xpwzokjd  → ID is  xpwzokjd
+*/
+const FORMSPREE_ID = 'mnjwoerv'; // Formspree endpoint
+
+async function handleSubmit(e) {
+  const name    = document.getElementById('fname').value.trim();
+  const company = document.getElementById('fcompany').value.trim();
+  const email   = document.getElementById('femail').value.trim();
+  const msg     = document.getElementById('fmsg').value.trim();
+  if (!name || !email) { alert('Vyplňte prosím jméno a e-mail.'); return; }
+
+  const btn  = e.target;
+  const orig = btn.innerHTML;
+  btn.textContent = 'Odesílám…';
+  btn.disabled = true;
+  btn.style.opacity = '0.7';
+
+  if (FORMSPREE_ID === 'YOUR_FORM_ID') {
+    // Fallback to mailto if Formspree not configured yet
+    const subj = encodeURIComponent('SocialProspect – zájem o ukázku: ' + name);
+    const body = encodeURIComponent('Jméno: '+name+'\nFirma: '+(company||'–')+'\nE-mail: '+email+'\n\n'+(msg||'–'));
+    window.location.href = 'mailto:info@socialprospect.org?subject='+subj+'&body='+body;
+    btn.innerHTML = orig; btn.disabled = false; btn.style.opacity = '1';
+    return;
+  }
+
+  try {
+    const res = await fetch('https://formspree.io/f/' + FORMSPREE_ID, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ name, company, email, message: msg, _replyto: email })
+    });
+    if (res.ok) {
+      btn.textContent = '✓ Zpráva odeslána — ozveme se do 24 hodin';
+      btn.style.background = '#1A6B35';
+      btn.style.color = 'white';
+      document.getElementById('fname').value = '';
+      document.getElementById('fcompany').value = '';
+      document.getElementById('femail').value = '';
+      document.getElementById('fmsg').value = '';
+      setTimeout(() => { btn.innerHTML = orig; btn.style.background = ''; btn.style.color = ''; btn.disabled = false; btn.style.opacity = '1'; }, 5000);
+    } else {
+      throw new Error('Server error');
+    }
+  } catch {
+    btn.textContent = 'Chyba — zkuste e-mail přímo: info@socialprospect.org';
+    btn.style.background = '#C8261A';
+    btn.style.color = 'white';
+    setTimeout(() => { btn.innerHTML = orig; btn.style.background = ''; btn.style.color = ''; btn.disabled = false; btn.style.opacity = '1'; }, 5000);
+  }
+}
+</script>
+</body>
+</html>
